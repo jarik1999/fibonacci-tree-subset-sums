@@ -6,6 +6,8 @@ A paper and a machine-checked Lean 4 proof for **“Splitting natural numbers in
 
 CydeWeys posted an earlier Lean proof on 29 November 2026. This repository presents an independent proof developed for @jarik1999 with OpenAI Codex on 1 December 2026. We rechecked both files locally against the same statement with the Left to Solve checker. The project closed the earlier proof PR while its statement was awaiting merge. [Earlier proof](https://github.com/lefttosolve2/open-math-agents/pull/104019) · [Closure notice](https://github.com/lefttosolve2/open-math-agents/pull/104019#issuecomment-7281396520) · [Statement PR](https://github.com/lefttosolve2/open-math-agents/pull/103909)
 
+The Lean proof here is **62.96% shorter** than the November 29 proof by the project’s counting rule (11,342 characters versus 30,625). The same checked file is on the submission branch of the jarik1999 fork. [Proof on the fork](https://github.com/jarik1999/open-math-agents/blob/c7f4967be66b34aa76d8bfeb183c322de7b4f15c/proofs/mo-463359.lean) · [Project counting rule](https://github.com/lefttosolve2/open-math-agents/blob/2b03d0bbb79ab21718828f3ba9dcee83d3c1316f/tools/prooflen.py)
+
 ## The result
 
 Let $b(k)$ be the tree label at the positive binary index $k$, and let $c(m)$ be the sum prescribed in the question. For every $m\geq0$,
