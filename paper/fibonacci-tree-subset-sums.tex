@@ -1,0 +1,179 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=23mm,bottom=23mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor}
+\usepackage{hyperref}
+\definecolor{teal}{HTML}{175652}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,
+  pdftitle={Fibonacci products as disjoint sums in the maximal Fibonacci tree},
+  pdfauthor={jarik1999 with OpenAI Codex},
+  pdfsubject={An independent proof of MathOverflow 463359},
+  pdfkeywords={Fibonacci numbers, maximal Fibonacci tree, OEIS A345253, OEIS A066258, MathOverflow 463359, Lean 4}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.52em}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\newcommand{\repo}{https://github.com/jarik1999/fibonacci-tree-subset-sums}
+\newcommand{\mo}{https://mathoverflow.net/questions/463359/splitting-natural-numbers-into-subsets-with-sums-equal-to-a066258}
+\newcommand{\pr}[1]{https://github.com/lefttosolve2/open-math-agents/pull/#1}
+\newcommand{\heading}[1]{\par\medskip{\large\bfseries #1}\par\nobreak\smallskip}
+\raggedbottom
+\begin{document}
+
+{\small\color{teal}\textsf{MathOverflow 463359 \quad / \quad OEIS A345253 and A066258}}\par
+\vspace{4pt}
+{\LARGE\bfseries Fibonacci products as disjoint sums\\[2pt] in the maximal Fibonacci tree\par}
+\vspace{3pt}
+{\small \textsf{jarik1999, with OpenAI Codex}\hfill 1 December 2026}\par
+\vspace{3pt}\hrule\vspace{5pt}
+
+\textbf{Abstract.} A question on MathOverflow gives two sums of labels from the
+maximal Fibonacci tree. We prove that their successive values are $F_m^2F_{m+1}$
+and that every positive tree index appears exactly once. The first zero in a binary
+address identifies the sum containing it. Two small matrices then give the
+generating function for the sums. The accompanying Lean~4 files verify both
+claims. An earlier Lean proof was posted by CydeWeys on 29 November 2026.
+
+\heading{1. The two sums}
+Write $F_0=0$, $F_1=1$, and $F_{m+2}=F_{m+1}+F_m$. In the maximal Fibonacci
+tree of OEIS A345253, let $b(k)$ be the label at index $k$. The indices start
+at $1$ and are read from left to right on each level. The first seven labels
+are $1,2,3,4,5,6,8$. Section~2 gives the register rule that computes any label.
+
+For $n\ge0$ in the odd case and $n\ge1$ in the even case, the
+\href{\mo}{original question} defines
+\begin{align*}
+c(2n+1)&=b(2^{n+1}-1)+\sum_{i=1}^{n}\sum_{j=0}^{4^i/2-1}
+                       b(2^{n+i+1}-4^i+j),\\
+c(2n)&=b(2^{n+1}-2)+\sum_{i=1}^{n-1}\sum_{j=0}^{4^i-1}
+                       b(2^{n+i+1}-2\cdot4^i+j).
+\end{align*}
+Here the inner index starts at zero. The Lean statement adds $b(0)=0$,
+so its convention gives $c(0)=0$.
+
+\textbf{Theorem.} For every $m\ge0$, $c(m)=F_m^2F_{m+1}$. Every positive
+index $k$ occurs in precisely one of the sums and occurs there only once.
+
+\begin{center}
+  \includegraphics[width=.71\linewidth]{tree.pdf}\\[-1pt]
+  {\small The indices in $c(3)$ are shaded. Each left edge appends a binary zero.}
+\end{center}
+For $m=3$ the labels add to $3+4+5=12=2^2\cdot3$. The next sum uses
+indices $6,8,9,10,11$, whose labels add to $6+7+9+10+13=45=3^2\cdot5$.
+
+\newpage
+\heading{2. Reading a group from its binary addresses}
+In the binary expansion of $k>0$, remove the initial $1$ that represents
+the root. Each remaining bit gives a left or right edge, so that the children
+of the index $q$ are $2q$ and $2q+1$. Assign a group number $m$ to the
+remaining word as follows.
+\begin{itemize}
+\setlength{\itemsep}{2pt}\setlength{\topsep}{3pt}
+\item A word consisting of $r$ ones, including the empty word, belongs to $m=2r+1$.
+\item A word beginning with $r$ ones and a zero, followed by $d$ arbitrary bits,
+belongs to $m=2r+d+2$.
+\end{itemize}
+In the second case the prefix through the first zero, including the root bit,
+has value $2^{r+2}-2$. The possible indices therefore fill the half-open
+interval
+\[
+  \big[(2^{r+2}-2)2^d,\ (2^{r+2}-1)2^d\big).
+\]
+The following substitutions recover precisely the intervals on page~1.
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Group & Range & $(r,d)$ & First index & Length\\
+\midrule
+$2n+1$ & $1\le i\le n$ & $(n-i,\,2i-1)$ & $2^{n+i+1}-4^i$ & $4^i/2$\\
+$2n$   & $0\le i<n$    & $(n-i-1,\,2i)$ & $2^{n+i+1}-2\cdot4^i$ & $4^i$\\
+\bottomrule
+\end{tabular}\end{center}
+The all-ones address supplies the extra odd-case index $2^{n+1}-1$. In the
+even case $i=0$ supplies the singleton $2^{n+1}-2$. Each positive index has
+one binary expansion, so the classification proves both uniqueness and
+exhaustion. The first-zero observation also appears in
+\href{\mo\#comment1203214_463359}{domotorp's comment} on the question.
+
+\heading{Summing the labels}
+To compute $b(k)$, start two registers at $(x,y)=(0,0)$ and process the binary
+digits of $k$ from right to left, including the leading $1$. A zero sends them
+to $(y+1,x+y)$ and a one sends them to $(x+y,x+2y+1)$. The final $y$ is
+the label. This is the rule in the source program for
+\href{https://oeis.org/A345253}{A345253}.
+
+For any finite family of words let $(X,Y,N)^{\mathsf T}$ collect the sums of
+the two final registers and the number of words. Prepending a bit processes
+it \emph{last}. A prefixed zero or one therefore acts on the column by
+\[
+ L=\begin{pmatrix}0&1&1\\1&1&0\\0&0&1\end{pmatrix},
+ \qquad
+ R=\begin{pmatrix}1&1&0\\1&2&1\\0&0&1\end{pmatrix},
+\]
+respectively. Let $e=(0,0,1)^{\mathsf T}$ be the column for the empty word.
+Let $V_d$ collect all words of length $d$ and $H_m$ the words assigned to
+group $m$, with the root bit still omitted. Their recurrences are
+\[
+ V_0=e,\qquad V_{d+1}=(L+R)V_d,\qquad
+ H_0=0,\quad H_1=e,\quad H_{m+2}=RH_m+LV_m .
+\]
+Indeed, a first one increases the group number by two. A first zero leaves
+exactly $m$ free bits in group $m+2$. Finally, processing the root bit
+gives $c(m)=uH_m$ with $u=(1,2,1)$.
+
+\newpage
+\heading{3. Matching the Fibonacci product}
+Let $V(t)=\sum_{d\ge0}V_dt^d$ and $H(t)=\sum_{m\ge0}H_mt^m$. The recurrences
+on page~2 give the formal power series identities
+\[
+ V(t)=(I-t(L+R))^{-1}e,\qquad
+ H(t)=(I-t^2R)^{-1}\big(te+t^2LV(t)\big).
+\]
+Both inverses exist because their constant matrices are the identity.
+For an explicit check of the multiplication, put $D=(1-2t)(1-4t-t^2)$.
+Then
+\[
+ V(t)=\frac1D
+ \begin{pmatrix}t(1-t)\\ t(1+t)\\ 1-4t-t^2\end{pmatrix},
+ \qquad
+ u(I-t^2R)^{-1}=\frac{(1,\ 2-t^2,\ 1)}{1-3t^2+t^4}.
+\]
+Substituting into $uH(t)$ gives
+\[
+ \sum_{m\ge0}c(m)t^m
+ =\frac{t(1-t)}{(1+t-t^2)(1-4t-t^2)}
+ =\frac{t-t^2}{1-3t-6t^2+3t^3+t^4}.
+\]
+This gives the initial values $0,1,2,12$ and the recurrence
+\[
+ c(m+4)=3c(m+3)+6c(m+2)-3c(m+1)-c(m).
+\]
+The catalogue entry for \href{https://oeis.org/A066258}{A066258} records the
+same generating function for $a(m)=F_m^2F_{m+1}$. For a direct proof, set
+$x=F_m$ and $y=F_{m+1}$. The five values $a(m),\ldots,a(m+4)$ are
+\begin{gather*}
+ x^2y,\quad y^2(x+y),\quad (x+y)^2(x+2y),\\
+ (x+2y)^2(2x+3y),\quad (2x+3y)^2(3x+5y).
+\end{gather*}
+Expansion verifies the recurrence above, and the first four values agree.
+Induction proves the asserted identity for every $m$.
+
+\heading{Formal verification and earlier work}
+CydeWeys posted the \href{\pr{103909}}{Lean statement} and an
+\href{\pr{104019}}{earlier proof} on 29 November 2026. We independently
+rechecked that proof against the statement with the project's pinned checker.
+Its PR was closed because the statement had yet to merge.
+
+The \href{\repo}{companion repository} contains this note, the exact proposed
+statement, and a separate Lean~4.33.1 proof. The latter verifies the register
+recurrences by polynomial identities in consecutive Fibonacci numbers and
+also checks that every positive index occurs in a unique group. The kernel
+reports only the three axioms allowed by Left to Solve.
+
+{\small\raggedright\textbf{Sources.}\enspace
+MathOverflow user231922, \href{\mo}{\emph{Splitting natural numbers into subsets
+with sums equal to A066258}} (2 February 2024).
+OEIS Foundation, \href{https://oeis.org/A066258}{A066258} and J.~Parker
+Shectman's \href{https://oeis.org/A345253}{A345253}. CydeWeys,
+\href{\pr{104019}}{Left to Solve PR 104019} (29 November 2026).\par}
+
+\end{document}

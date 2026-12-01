@@ -1,0 +1,18 @@
+name = "fibonacci_tree_subsets"
+defaultTargets = ["FibonacciTree"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "OMAStatements"
+globs = ["OMAStatements.+"]
+
+[[lean_lib]]
+name = "proofs"
+globs = ["proofs.+"]
+
+[[lean_lib]]
+name = "FibonacciTree"
